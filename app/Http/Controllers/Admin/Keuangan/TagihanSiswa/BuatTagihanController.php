@@ -253,8 +253,8 @@ class BuatTagihanController extends Controller
             'tahun_angkatan' => ['required', 'regex:/^\d{4}\/\d{4}(?:\s*-\s*(GANJIL|GENAP))?$/'],
             'kelas' => ['required'],
             'siswa' => ['required', 'array', 'min:1'],
-            'bulan' => ['required', 'regex:/^(0[1-9]|1[0-2])$/'],
-            'fungsi' => ['required', 'regex:/^\d{6}$/'],
+            'bulan' => ['nullable', 'regex:/^(0[1-9]|1[0-2])$/'],
+            'fungsi' => ['required', 'regex:/^\d{4}(\d{2})?$/'],
             'nama_tagihan' => ['required', 'string'],
             'tagihan' => ['required', 'array', 'min:1'],
             'tagihan.*.tagihan' => ['required'],
@@ -299,10 +299,16 @@ class BuatTagihanController extends Controller
         if ($tagihans->isEmpty()) return response()->json(['message' => 'Tagihan tidak ditemukan 1'], 422);
         if (count($request->input('tagihan')) != $tagihans->count()) return response()->json(['message' => 'Jumlah tagihan yang dipilih tidak sesuai dengan jumlah data, silahkan muat ulang halaman!'], 422);
 
-        // BILLNM = Nama Tagihan (+ bulan), mis. "SPP Mei"
-        $bulanKode = $request->input('bulan') ?: substr((string) $request->fungsi, 4, 2);
+        // BILLNM = Nama Tagihan (+ bulan jika diisi), mis. "SPP Mei" atau "Uang Pangkal"
+        $bulanKode = trim((string) $request->input('bulan', ''));
+        if ($bulanKode === '' && strlen((string) $request->fungsi) >= 6) {
+            $bulanKode = substr((string) $request->fungsi, 4, 2);
+        }
         $baseNama = $this->resolveBillNmBase($request);
-        $billNm = BillNamaHelper::compose($baseNama, $bulanKode);
+        if (str_contains(mb_strtoupper($baseNama), 'SPP') && $bulanKode === '') {
+            return response()->json(['message' => 'Untuk SPP, Bulan wajib dipilih'], 422);
+        }
+        $billNm = BillNamaHelper::compose($baseNama, $bulanKode !== '' ? $bulanKode : null);
         if ($billNm === '') {
             return response()->json(['message' => 'Nama tagihan wajib diisi'], 422);
         }
@@ -338,8 +344,10 @@ class BuatTagihanController extends Controller
                     $post = $tagihans->firstWhere('KodeAkun', $item['tagihan']);
                     if (!$post) return response()->json(['message' => 'Post tidak ditemukan'], 422);
 
-                    $tahun = substr($request->fungsi, 0, 4);
-                    $bulan = substr($request->fungsi, 4, 2);
+                    $tahun = substr((string) $request->fungsi, 0, 4);
+                    $bulan = strlen((string) $request->fungsi) >= 6
+                        ? substr((string) $request->fungsi, 4, 2)
+                        : '';
 
                     $bill = scctbill::firstOrCreate([
                         'CUSTID' => $siswa->CUSTID,

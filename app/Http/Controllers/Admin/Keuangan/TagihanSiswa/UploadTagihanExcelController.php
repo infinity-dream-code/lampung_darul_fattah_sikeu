@@ -13,6 +13,7 @@ use App\Models\scctbill;
 use App\Models\scctbill_detail;
 use App\Models\scctcust;
 use App\Models\ValidationMessage;
+use App\Support\BillNamaHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -180,11 +181,14 @@ class UploadTagihanExcelController extends Controller
     {
         $request->validate([
             'tahun_pelajaran' => ['required', 'regex:/^\d{4}\/\d{4}(?:\s*-\s*(GANJIL|GENAP))?$/'],
-            'fungsi' => ['required', 'integer'],
+            'bulan' => ['nullable', 'regex:/^(0[1-9]|1[0-2])$/'],
+            'fungsi' => ['required', 'regex:/^\d{4}(\d{2})?$/'],
             'tagihan' => ['required'],
             'post' => ['required', 'array', 'min:1'],
             'post.*' => ['required', 'string'],
-        ], ValidationMessage::messages(), ValidationMessage::attributes());
+        ], ValidationMessage::messages(), array_merge(ValidationMessage::attributes(), [
+            'bulan' => 'Bulan',
+        ]));
 
         $data = Cache::get($this->cacheKey);
         if (empty($data))return response()->json(['message' => 'Silahkan import data tagihan terlebih dahulu'], 422);
@@ -195,11 +199,22 @@ class UploadTagihanExcelController extends Controller
             return response()->json(['message' => 'Tahun akademik tidak valid'], 422);
         }
 
-        $tahun = substr($request->fungsi, 0, 4);
-        $bulan = substr($request->fungsi, 4, 2) ?: date('m');
+        $fungsi = (string) $request->fungsi;
+        $tahun = substr($fungsi, 0, 4);
+        $bulan = trim((string) $request->input('bulan', ''));
+        if ($bulan === '' && strlen($fungsi) >= 6) {
+            $bulan = substr($fungsi, 4, 2);
+        }
 
         $tagihan = mst_tagihan::where('urut', $request->tagihan)->first();
         if (!$tagihan) return response()->json(['message' => 'Tagihan tidak ditemukan, silahkan muat ulang halaman!'], 422);
+
+        $baseNama = (string) $tagihan->tagihan;
+        if (str_contains(mb_strtoupper($baseNama), 'SPP') && $bulan === '') {
+            return response()->json(['message' => 'Untuk SPP, Bulan wajib dipilih'], 422);
+        }
+        $billNm = BillNamaHelper::compose($baseNama, $bulan !== '' ? $bulan : null);
+        $billac = $bulan !== '' ? ($tahun . $bulan) : $tahun;
 
         $postCodes = array_values(array_unique(array_filter((array) $request->post)));
         $posts = u_akun::whereIn('KodeAkun', $postCodes)->get();
@@ -224,8 +239,8 @@ class UploadTagihanExcelController extends Controller
 
                 $bill = scctbill::create([
                     'CUSTID' => $siswa->CUSTID,
-                    'BILLAC' => $tahun . $bulan,
-                    'BILLNM' => $tagihan->tagihan,
+                    'BILLAC' => $billac,
+                    'BILLNM' => $billNm,
                     'BILLAM' => $totalNominal,
                     'PAIDST' => 0,
                     'FUrutan' => $urut,

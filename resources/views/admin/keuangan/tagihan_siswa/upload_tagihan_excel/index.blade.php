@@ -77,6 +77,33 @@
                         <div class="col">
                             <div class="row d-flex align-items-center">
                                 <div class="col-3">
+                                    <label class="form-label" for="bulan">
+                                        Bulan
+                                    </label>
+                                </div>
+                                <div class="col">
+                                    <select class="form-select" id="bulan" name="bulan"
+                                            data-control="select2" data-placeholder="Pilih bulan">
+                                        <option value=""></option>
+                                        <option value="07">Juli</option>
+                                        <option value="08">Agustus</option>
+                                        <option value="09">September</option>
+                                        <option value="10">Oktober</option>
+                                        <option value="11">November</option>
+                                        <option value="12">Desember</option>
+                                        <option value="01">Januari</option>
+                                        <option value="02">Februari</option>
+                                        <option value="03">Maret</option>
+                                        <option value="04">April</option>
+                                        <option value="05">Mei</option>
+                                        <option value="06">Juni</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="row d-flex align-items-center">
+                                <div class="col-3">
                                     <label class="form-label text-capitalize" for="tagihan">
                                         tagihan
                                     </label>
@@ -355,18 +382,39 @@
         function createPeriode() {
             let tahun_pelajaran = $('#tahun_pelajaran');
             let fungsi = $('#fungsi');
+            const tahunPelajaranVal = tahun_pelajaran.val();
 
+            if (!tahunPelajaranVal) {
+                fungsi.val('');
+                return;
+            }
 
-            const partTahunPelajaran = tahun_pelajaran.val().match(/\d{4}\/\d{4}/);
+            const partTahunPelajaran = String(tahunPelajaranVal).match(/\d{4}\/\d{4}/);
+            if (!partTahunPelajaran) {
+                fungsi.val('');
+                return;
+            }
             let partedTahunPelajaram = partTahunPelajaran[0].split("/");
 
-            let selectedOption = $('#tagihan').find(':selected');
-            let tagihanVal = selectedOption.data('val');
+            // Bulan boleh kosong (kecuali SPP). Kosong = periode tahun saja.
+            let periodeBulan = String($('#bulan').val() || '');
+            if (!periodeBulan) {
+                // fallback: kode dari master tagihan jika ada
+                const tagihanVal = String($('#tagihan').find(':selected').data('val') || '');
+                if (/^(0[1-9]|1[0-2])$/.test(tagihanVal)) {
+                    periodeBulan = tagihanVal;
+                }
+            }
 
-            if (tagihanVal < 7) {
-                fungsi.val(partedTahunPelajaram[1] + tagihanVal)
+            if (!periodeBulan) {
+                fungsi.val(partedTahunPelajaram[0]);
+                return;
+            }
+
+            if (periodeBulan < 7) {
+                fungsi.val(partedTahunPelajaram[1] + periodeBulan)
             } else {
-                fungsi.val(partedTahunPelajaram[0] + tagihanVal)
+                fungsi.val(partedTahunPelajaram[0] + periodeBulan)
             }
         }
 
@@ -428,6 +476,16 @@
                         url = '{{route('admin.keuangan.tagihan-siswa.upload-tagihan-excel.store')}}';
                         method = 'POST';
                     }else if (formId === "formValidate"){
+                        const namaTagihan = String($('#tagihan option:selected').text() || '').toUpperCase();
+                        const isSpp = namaTagihan.includes('SPP');
+                        if (isSpp && !$('#bulan').val()) {
+                            errorAlert('Untuk SPP, Bulan wajib dipilih (contoh: SPP Mei).');
+                            return;
+                        }
+                        if (!$('#fungsi').val()) {
+                            errorAlert('Periode belum terisi. Pilih Tahun Pelajaran dulu.');
+                            return;
+                        }
                         let form = document.getElementById('filterForm');
                         formData = new FormData(form);
                         loadingAlert('Menyimpan data tagihan');
@@ -509,11 +567,35 @@
             })
 
             $('#tagihan').on('change', function (e) {
+                syncBulanFromNamaTagihan();
+                createPeriode()
+            })
+
+            $('#bulan').on('change', function () {
                 createPeriode()
             })
 
             createPeriode()
         });
+
+        function syncBulanFromNamaTagihan() {
+            const bulanDariNama = {
+                JANUARI: '01', FEBRUARI: '02', MARET: '03', APRIL: '04',
+                MEI: '05', JUNI: '06', JULI: '07', AGUSTUS: '08',
+                SEPTEMBER: '09', OKTOBER: '10', NOVEMBER: '11', DESEMBER: '12',
+            };
+            const namaTagihan = String($('#tagihan option:selected').text() || '').toUpperCase();
+            let found = '';
+            for (const [bulan, kode] of Object.entries(bulanDariNama)) {
+                if (namaTagihan.includes(bulan)) {
+                    found = kode;
+                    break;
+                }
+            }
+            if (found) {
+                $('#bulan').val(found).trigger('change.select2');
+            }
+        }
 
     </script>
 @endsection

@@ -98,7 +98,7 @@
                         <div class="col order-1">
                             <div class="row d-flex align-items-center">
                                 <div class="col-3">
-                                    <label class="form-label required" for="bulan">
+                                    <label class="form-label" for="bulan">
                                         Bulan
                                     </label>
                                 </div>
@@ -610,8 +610,14 @@
                     errorAlert('Nama Tagihan wajib dipilih (contoh: SPP). Detail akun dipilih di tabel bawah.');
                     return;
                 }
-                if (!$('#bulan').val() || !$('#fungsi').val()) {
-                    errorAlert('Bulan wajib dipilih agar Nama Tagihan tersusun (contoh: SPP Mei).');
+                const namaTagihanUpper = String($('#nama_tagihan').val() || '').toUpperCase();
+                const isSpp = namaTagihanUpper.includes('SPP');
+                if (isSpp && !$('#bulan').val()) {
+                    errorAlert('Untuk SPP, Bulan wajib dipilih (contoh: SPP Mei).');
+                    return;
+                }
+                if (!$('#fungsi').val()) {
+                    errorAlert('Periode belum terisi. Pilih Tahun Pelajaran dulu.');
                     return;
                 }
 
@@ -869,10 +875,10 @@
             }
             let partedTahunPelajaram = partTahunPelajaran[0].split("/");
 
-            // Harus pilih Bulan (atau tertanam di nama tagihan).
+            // Bulan boleh kosong (kecuali SPP di validasi submit). Kosong = periode tahun saja.
             let periodeBulan = String($('#bulan').val() || '');
             if (!periodeBulan) {
-                fungsi.val('');
+                fungsi.val(partedTahunPelajaram[0]);
                 return;
             }
 
