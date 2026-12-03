@@ -11,6 +11,7 @@ use App\Models\scctbill;
 use App\Models\scctbill_detail;
 use App\Models\scctcust;
 use App\Models\ValidationMessage;
+use App\Support\BillNamaHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -252,6 +253,7 @@ class BuatTagihanController extends Controller
             'tahun_angkatan' => ['required', 'regex:/^\d{4}\/\d{4}(?:\s*-\s*(GANJIL|GENAP))?$/'],
             'kelas' => ['required'],
             'siswa' => ['required', 'array', 'min:1'],
+            'bulan' => ['required', 'regex:/^(0[1-9]|1[0-2])$/'],
             'fungsi' => ['required', 'regex:/^\d{6}$/'],
             'nama_tagihan' => ['required', 'string'],
             'tagihan' => ['required', 'array', 'min:1'],
@@ -259,6 +261,7 @@ class BuatTagihanController extends Controller
             'tagihan.*.nominal' => ['required', 'regex:/^[0-9]+(\.[0-9]{3})*$/', 'not_in:0'],
         ], ValidationMessage::messages(), array_merge(ValidationMessage::attributes(), [
             'nama_tagihan' => 'Nama Tagihan',
+            'bulan' => 'Bulan',
         ]));
 
         $tahun_angkatan = mst_thn_aka::where('thn_aka', $request->tahun_angkatan)->value('thn_aka');
@@ -296,10 +299,16 @@ class BuatTagihanController extends Controller
         if ($tagihans->isEmpty()) return response()->json(['message' => 'Tagihan tidak ditemukan 1'], 422);
         if (count($request->input('tagihan')) != $tagihans->count()) return response()->json(['message' => 'Jumlah tagihan yang dipilih tidak sesuai dengan jumlah data, silahkan muat ulang halaman!'], 422);
 
-        $billNm = trim((string) $request->nama_tagihan);
-        if (!u_akun::where('NamaAkun', $billNm)->exists()) {
+        // BILLNM = Nama Tagihan (+ bulan), mis. "SPP Mei"
+        $bulanKode = $request->input('bulan') ?: substr((string) $request->fungsi, 4, 2);
+        $baseNama = $this->resolveBillNmBase($request);
+        $billNm = BillNamaHelper::compose($baseNama, $bulanKode);
+        if ($billNm === '') {
+            return response()->json(['message' => 'Nama tagihan wajib diisi'], 422);
+        }
+        if (!u_akun::where('NamaAkun', $baseNama)->exists() && !u_akun::where('NamaAkun', $billNm)->exists()) {
             return response()->json([
-                'message' => 'Nama tagihan "' . $billNm . '" tidak ditemukan di daftar akun (u_akun).',
+                'message' => 'Nama tagihan "' . $baseNama . '" tidak ditemukan di daftar akun (u_akun).',
             ], 422);
         }
 
@@ -368,35 +377,35 @@ class BuatTagihanController extends Controller
     }
 
     /**
-     * Isi nama tagihan dari dropdown, atau dari baris master harga / kode akun yang dipilih.
+     * Nama tagihan dari dropdown saja — jangan pakai nama akun detail sebagai BILLNM.
      */
     private function resolveNamaTagihan(Request $request): ?string
     {
         $nama = trim((string) $request->input('nama_tagihan', ''));
-        if ($nama !== '') {
+        if ($nama === '') {
+            return null;
+        }
+
+        return u_akun::where('NamaAkun', $nama)->value('NamaAkun') ?? $nama;
+    }
+
+    /**
+     * Base BILLNM: pakai Nama Tagihan. Jika yang dipilih ternyata nama akun detail → pakai SPP.
+     */
+    private function resolveBillNmBase(Request $request): string
+    {
+        $nama = trim((string) $request->input('nama_tagihan', ''));
+        $detailNames = collect($request->input('tagihan', []))
+            ->map(fn ($item) => trim((string) (($item['nama_akun'] ?? ''))))
+            ->filter()
+            ->map(fn ($n) => mb_strtoupper($n))
+            ->unique()
+            ->all();
+
+        if ($nama !== '' && !in_array(mb_strtoupper($nama), $detailNames, true)) {
             return u_akun::where('NamaAkun', $nama)->value('NamaAkun') ?? $nama;
         }
 
-        $items = $request->input('tagihan', []);
-        if (!is_array($items) || $items === []) {
-            return null;
-        }
-
-        $first = reset($items);
-        if (!is_array($first)) {
-            return null;
-        }
-
-        $namaAkun = trim((string) ($first['nama_akun'] ?? ''));
-        if ($namaAkun !== '') {
-            return u_akun::where('NamaAkun', $namaAkun)->value('NamaAkun') ?? $namaAkun;
-        }
-
-        $kodeAkun = $first['tagihan'] ?? null;
-        if ($kodeAkun === null || $kodeAkun === '') {
-            return null;
-        }
-
-        return u_akun::where('KodeAkun', $kodeAkun)->value('NamaAkun');
+        return 'SPP';
     }
 }
