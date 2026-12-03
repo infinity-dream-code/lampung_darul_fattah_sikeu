@@ -187,7 +187,7 @@
                             <div class="row d-flex align-items-center">
                                 <div class="col-3">
                                     <label class="form-label" for="fungsi">
-                                        Fungsi
+                                        Periode
                                     </label>
                                 </div>
                                 <div class="col">
