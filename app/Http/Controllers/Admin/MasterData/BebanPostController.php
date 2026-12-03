@@ -39,12 +39,15 @@ class BebanPostController extends Controller
 
     public function getColumn()
     {
+        // Satu baris = satu data. Jangan merge sel (Kode/Nama Post jamak).
+        $base = ['duplicate' => false];
+
         return [
-            ['data' => null, 'name' => 'no', 'className' => 'text-center', 'columnType' => 'row'],
-            ['data' => 'thn_masuk', 'name' => 'Tahun Angkatan', 'searchable' => true, 'orderable' => true],
-            ['data' => 'KodeAkun', 'name' => 'Kode', 'searchable' => true, 'orderable' => true],
-            ['data' => 'NamaAkun', 'name' => 'Nama Post', 'searchable' => true, 'orderable' => true],
-            ['data' => 'nominal', 'name' => 'Nominal', 'columnType' => 'currency', 'searchable' => true, 'orderable' => true],
+            array_merge($base, ['data' => null, 'name' => 'no', 'className' => 'text-center', 'columnType' => 'row']),
+            array_merge($base, ['data' => 'thn_masuk', 'name' => 'Tahun Angkatan', 'searchable' => true, 'orderable' => true]),
+            array_merge($base, ['data' => 'KodeAkun', 'name' => 'Kode', 'searchable' => true, 'orderable' => true]),
+            array_merge($base, ['data' => 'NamaAkun', 'name' => 'Nama Post', 'searchable' => true, 'orderable' => true]),
+            array_merge($base, ['data' => 'nominal', 'name' => 'Nominal', 'columnType' => 'currency', 'searchable' => true, 'orderable' => true]),
         ];
     }
 

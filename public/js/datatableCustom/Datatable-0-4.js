@@ -1426,7 +1426,9 @@ async function getDT(options) {
                         }
                     }
 
-                    const isDuplicate = column.duplicate ?? true;
+                    // Default false: tampilkan data per baris (jangan merge/jamak).
+                    // Set column.duplicate = true hanya jika sengaja ingin digabung.
+                    const isDuplicate = column.duplicate ?? false;
                     const columnDef = {
                         data: column.data,
                         name: column.name,

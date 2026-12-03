@@ -121,26 +121,9 @@ class ImportDataSiswa implements WithMultipleSheets, ToCollection, WithHeadingRo
                 );
             }
 
-            $matchedSekolah = null;
-            if ($matchedKelas) {
-                $unitText = trim((string) ($rowData['unit'] ?? ''));
-                $matchedSekolah = mst_sekolah::query()
-                    ->where(function ($query) use ($unitText, $matchedKelas) {
-                        if ($unitText !== '') {
-                            $query->where('DESC01', 'like', '%' . $unitText . '%')
-                                ->orWhere('CODE01', $unitText)
-                                ->orWhereRaw('UPPER(TRIM(DESC01)) = ?', [strtoupper($unitText)]);
-                        }
-
-                        $kelasUnit = trim((string) ($matchedKelas->unit ?? ''));
-                        if ($kelasUnit !== '') {
-                            $query->orWhere('DESC01', 'like', '%' . $kelasUnit . '%')
-                                ->orWhere('CODE01', $kelasUnit)
-                                ->orWhereRaw('UPPER(TRIM(DESC01)) = ?', [strtoupper($kelasUnit)]);
-                        }
-                    })
-                    ->first();
-            }
+            $matchedSekolah = $matchedKelas
+                ? mst_sekolah::resolveForImport($rowData['unit'] ?? null, $matchedKelas)
+                : null;
 
             if ($matchedKelas && !$matchedSekolah) {
                 $rowData['status'] = 0;
@@ -148,8 +131,9 @@ class ImportDataSiswa implements WithMultipleSheets, ToCollection, WithHeadingRo
                     $status_ket .= ', ';
                 }
                 $status_ket .= sprintf(
-                    'Unit/sekolah tidak ditemukan (Unit: %s). Insert sekolah di mst_sekolah dulu.',
+                    'Unit/sekolah tidak ditemukan (Unit Excel: %s, Unit Kelas: %s). Sesuaikan kolom Unit di Excel dengan nama/kode di mst_sekolah, atau isi Master Kelas.kelompok = CODE01 sekolah.',
                     $rowData['unit'],
+                    trim((string) ($matchedKelas->unit ?? '')),
                 );
             }
 

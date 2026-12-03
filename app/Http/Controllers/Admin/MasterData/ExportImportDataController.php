@@ -398,38 +398,7 @@ class ExportImportDataController extends Controller
 
     private function resolveSekolahForImport(?string $unit, ?mst_kelas $kelas): ?mst_sekolah
     {
-        $unit = trim((string) $unit);
-
-        if ($unit !== '') {
-            $byUnit = mst_sekolah::query()
-                ->where(function ($query) use ($unit) {
-                    $query->where('DESC01', 'like', '%' . $unit . '%')
-                        ->orWhere('CODE01', $unit)
-                        ->orWhereRaw('UPPER(TRIM(DESC01)) = ?', [strtoupper($unit)]);
-                })
-                ->first();
-
-            if ($byUnit) {
-                return $byUnit;
-            }
-        }
-
-        if (!$kelas) {
-            return null;
-        }
-
-        $kelasUnit = trim((string) ($kelas->unit ?? ''));
-        if ($kelasUnit === '') {
-            return null;
-        }
-
-        return mst_sekolah::query()
-            ->where(function ($query) use ($kelasUnit) {
-                $query->where('DESC01', 'like', '%' . $kelasUnit . '%')
-                    ->orWhere('CODE01', $kelasUnit)
-                    ->orWhereRaw('UPPER(TRIM(DESC01)) = ?', [strtoupper($kelasUnit)]);
-            })
-            ->first();
+        return mst_sekolah::resolveForImport($unit, $kelas);
     }
 
     private function buildScctcustPayload(

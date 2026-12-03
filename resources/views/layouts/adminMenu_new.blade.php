@@ -111,6 +111,23 @@
                         </li>
                     </ul>
                 </li>
+                <li class="menu-item {{ Request::is(['admin/keuangan/penerimaan-siswa*']) ? 'active open' : '' }}">
+                    <a href="javascript:void(0)" class="menu-link menu-toggle">
+                        <div data-i18n="Penerimaan Siswa">Penerimaan Siswa</div>
+                    </a>
+                    <ul class="menu-sub">
+                        <li class="menu-item {{ Request::is(['admin/keuangan/penerimaan-siswa/data-penerimaan*']) ? 'active' : '' }}">
+                            <a href="{{ route('admin.keuangan.penerimaan-siswa.data-penerimaan.index') }}" class="menu-link">
+                                <div data-i18n="Data Penerimaan">Data Penerimaan</div>
+                            </a>
+                        </li>
+                        <li class="menu-item {{ Request::is(['admin/keuangan/penerimaan-siswa/rekap-penerimaan*']) ? 'active' : '' }}">
+                            <a href="{{ route('admin.keuangan.penerimaan-siswa.rekap-penerimaan.index') }}" class="menu-link">
+                                <div data-i18n="Rekap Penerimaan">Rekap Penerimaan</div>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
                 <li class="menu-item {{ Request::is(['admin/keuangan/manual-pembayaran*']) ? 'active' : '' }}">
                     <a href="{{ route('admin.keuangan.manual-pembayaran.index') }}" class="menu-link">
                         <div data-i18n="Manual Pembayaran">Manual Pembayaran</div>
