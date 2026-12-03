@@ -301,11 +301,9 @@ class BuatTagihanController extends Controller
 
         // BILLNM = Nama Tagihan (+ bulan jika diisi), mis. "SPP Mei" atau "Uang Pangkal"
         $bulanKode = trim((string) $request->input('bulan', ''));
-        if ($bulanKode === '' && strlen((string) $request->fungsi) >= 6) {
-            $bulanKode = substr((string) $request->fungsi, 4, 2);
-        }
         $baseNama = $this->resolveBillNmBase($request);
-        if (str_contains(mb_strtoupper($baseNama), 'SPP') && $bulanKode === '') {
+        $isSpp = (bool) preg_match('/(^|\s)SPP(\s|$)/i', $baseNama);
+        if ($isSpp && $bulanKode === '') {
             return response()->json(['message' => 'Untuk SPP, Bulan wajib dipilih'], 422);
         }
         $billNm = BillNamaHelper::compose($baseNama, $bulanKode !== '' ? $bulanKode : null);
@@ -398,22 +396,15 @@ class BuatTagihanController extends Controller
     }
 
     /**
-     * Base BILLNM: pakai Nama Tagihan. Jika yang dipilih ternyata nama akun detail → pakai SPP.
+     * Base BILLNM dari dropdown Nama Tagihan.
      */
     private function resolveBillNmBase(Request $request): string
     {
         $nama = trim((string) $request->input('nama_tagihan', ''));
-        $detailNames = collect($request->input('tagihan', []))
-            ->map(fn ($item) => trim((string) (($item['nama_akun'] ?? ''))))
-            ->filter()
-            ->map(fn ($n) => mb_strtoupper($n))
-            ->unique()
-            ->all();
-
-        if ($nama !== '' && !in_array(mb_strtoupper($nama), $detailNames, true)) {
+        if ($nama !== '') {
             return u_akun::where('NamaAkun', $nama)->value('NamaAkun') ?? $nama;
         }
 
-        return 'SPP';
+        return '';
     }
 }

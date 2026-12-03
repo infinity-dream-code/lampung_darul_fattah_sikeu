@@ -210,7 +210,8 @@ class UploadTagihanExcelController extends Controller
         if (!$tagihan) return response()->json(['message' => 'Tagihan tidak ditemukan, silahkan muat ulang halaman!'], 422);
 
         $baseNama = (string) $tagihan->tagihan;
-        if (str_contains(mb_strtoupper($baseNama), 'SPP') && $bulan === '') {
+        $isSpp = (bool) preg_match('/(^|\s)SPP(\s|$)/i', $baseNama);
+        if ($isSpp && $bulan === '') {
             return response()->json(['message' => 'Untuk SPP, Bulan wajib dipilih'], 422);
         }
         $billNm = BillNamaHelper::compose($baseNama, $bulan !== '' ? $bulan : null);

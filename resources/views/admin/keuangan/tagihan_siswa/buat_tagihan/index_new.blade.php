@@ -610,8 +610,8 @@
                     errorAlert('Nama Tagihan wajib dipilih (contoh: SPP). Detail akun dipilih di tabel bawah.');
                     return;
                 }
-                const namaTagihanUpper = String($('#nama_tagihan').val() || '').toUpperCase();
-                const isSpp = namaTagihanUpper.includes('SPP');
+                const namaTagihanUpper = String($('#nama_tagihan').val() || '').trim().toUpperCase();
+                const isSpp = /(^|\s)SPP(\s|$)/.test(namaTagihanUpper) || namaTagihanUpper === 'SPP';
                 if (isSpp && !$('#bulan').val()) {
                     errorAlert('Untuk SPP, Bulan wajib dipilih (contoh: SPP Mei).');
                     return;
@@ -667,7 +667,10 @@
                 if ($('#nama_tagihan').val()) {
                     data += '&nama_tagihan=' + encodeURIComponent($('#nama_tagihan').val());
                 }
-                data += '&bulan=' + encodeURIComponent($('#bulan').val());
+                const bulanVal = String($('#bulan').val() || '').trim();
+                if (bulanVal) {
+                    data += '&bulan=' + encodeURIComponent(bulanVal);
+                }
                 data += '&fungsi=' + encodeURIComponent($('#fungsi').val());
 
                 data += "&_token=" + csrfToken;
@@ -799,9 +802,11 @@
             if (select2.length) {
                 select2.each(function () {
                     let $this = $(this);
+                    const isBulan = $this.attr('id') === 'bulan';
                     // select2Focus($this);
                     $this.wrap('<div class="position-relative"></div>').select2({
-                        placeholder: 'Select value',
+                        placeholder: $this.data('placeholder') || 'Select value',
+                        allowClear: isBulan,
                         dropdownParent: $this.parent()
                     });
                 });

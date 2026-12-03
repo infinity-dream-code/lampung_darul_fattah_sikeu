@@ -399,14 +399,6 @@
             // Bulan boleh kosong (kecuali SPP). Kosong = periode tahun saja.
             let periodeBulan = String($('#bulan').val() || '');
             if (!periodeBulan) {
-                // fallback: kode dari master tagihan jika ada
-                const tagihanVal = String($('#tagihan').find(':selected').data('val') || '');
-                if (/^(0[1-9]|1[0-2])$/.test(tagihanVal)) {
-                    periodeBulan = tagihanVal;
-                }
-            }
-
-            if (!periodeBulan) {
                 fungsi.val(partedTahunPelajaram[0]);
                 return;
             }
@@ -453,9 +445,11 @@
             if (select2.length) {
                 select2.each(function () {
                     let $this = $(this);
+                    const isBulan = $this.attr('id') === 'bulan';
                     // select2Focus($this);
                     $this.wrap('<div class="position-relative"></div>').select2({
-                        placeholder: 'Select value',
+                        placeholder: $this.data('placeholder') || 'Select value',
+                        allowClear: isBulan,
                         language: 'id',
                         dropdownParent: $this.parent()
                     });
@@ -476,8 +470,8 @@
                         url = '{{route('admin.keuangan.tagihan-siswa.upload-tagihan-excel.store')}}';
                         method = 'POST';
                     }else if (formId === "formValidate"){
-                        const namaTagihan = String($('#tagihan option:selected').text() || '').toUpperCase();
-                        const isSpp = namaTagihan.includes('SPP');
+                        const namaTagihan = String($('#tagihan option:selected').text() || '').trim().toUpperCase();
+                        const isSpp = /(^|\s)SPP(\s|$)/.test(namaTagihan) || namaTagihan === 'SPP';
                         if (isSpp && !$('#bulan').val()) {
                             errorAlert('Untuk SPP, Bulan wajib dipilih (contoh: SPP Mei).');
                             return;
