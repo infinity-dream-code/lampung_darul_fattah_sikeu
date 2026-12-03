@@ -26,68 +26,66 @@ class DataTagihanController extends Controller
 
     public function getColumn()
     {
+        $base = ["duplicate" => false];
+
         return [
-            [
+            array_merge($base, [
                 "data" => "AA",
                 "name" => "no",
                 "columnType" => "row",
                 "exportable" => true,
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "nocust",
                 "name" => "NIS",
                 "searchable" => true,
                 "orderable" => true,
                 "exportable" => true,
-                "duplicate" => false
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "nmcust",
                 "name" => "NAMA",
                 "searchable" => true,
                 "orderable" => true,
                 "exportable" => true,
-                "duplicate" => false
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "CODE02",
                 "name" => "Unit",
                 "searchable" => true,
                 "orderable" => true,
                 "exportable" => true,
-                "duplicate" => false
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "DESC03",
                 "name" => "Kelompok",
                 "searchable" => true,
                 "orderable" => true,
                 "exportable" => true,
-                "duplicate" => false
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "BILLNM",
                 "name" => "Nama Tagihan",
                 "searchable" => true,
                 "orderable" => true,
                 "exportable" => true,
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "BILLAC",
                 "name" => "Periode",
                 "searchable" => true,
                 "orderable" => true,
                 "exportable" => true,
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "FTGLTagihan",
                 "name" => "Tgl Buat Tagihan",
                 "searchable" => true,
                 "orderable" => true,
                 "columnType" => "date",
                 "exportable" => true,
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "BILLAM",
                 "name" => "Tagihan",
                 "searchable" => true,
@@ -95,8 +93,8 @@ class DataTagihanController extends Controller
                 "columnType" => "currency",
                 "className" => "text-end",
                 "exportable" => true,
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "PAIDST",
                 "name" => "Status",
                 "orderable" => true,
@@ -104,20 +102,20 @@ class DataTagihanController extends Controller
                 "trueVal" => "Lunas",
                 "falseVal" => "Belum Lunas",
                 "exportable" => true,
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "FUrutan",
                 "name" => "Urutan",
                 "orderable" => true,
                 "exportable" => true,
-            ],
-            [
+            ]),
+            array_merge($base, [
                 "data" => "BTA",
                 "name" => "Tahun AKA",
                 "searchable" => true,
                 "orderable" => true,
                 "exportable" => true,
-            ],
+            ]),
         ];
     }
 

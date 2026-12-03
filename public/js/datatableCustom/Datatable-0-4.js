@@ -903,10 +903,11 @@ async function dataTableCreate(options) {
             let api = this.api();
             let rows = api.rows({page: 'current'}).nodes();
 
-            const duplicateColumns = api.settings()[0].aoColumns
+            // Pakai options.dataColumns (sumber kebenaran). Default: tidak merge.
+            const duplicateColumns = (options.dataColumns || [])
                 .map((col, idx) => ({
                     idx,
-                    duplicate: col.duplicate === true,
+                    duplicate: col && col.duplicate === true,
                 }))
                 .filter(c => c.duplicate);
 

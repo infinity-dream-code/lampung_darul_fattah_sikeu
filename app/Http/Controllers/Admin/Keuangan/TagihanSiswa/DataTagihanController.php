@@ -57,26 +57,27 @@ class DataTagihanController extends Controller
 
     public function getColumn()
     {
+        $base = ['duplicate' => false];
+
         $columns = [
-            ['data' => 'AA', 'name' => 'no', 'columnType' => 'row', 'exportable' => true],
-            ['data' => 'NOCUST', 'name' => 'NIS', 'searchable' => true, 'orderable' => true, 'exportable' => true],
-            ['data' => 'NUM2ND', 'name' => 'NO DAFT', 'searchable' => true, 'orderable' => true, 'exportable' => true],
-            ['data' => 'NOVA', 'name' => 'NO VA', 'exportable' => true],
-            ['data' => 'NMCUST', 'name' => 'NAMA', 'searchable' => true, 'orderable' => true, 'exportable' => true],
-            ['data' => 'CODE02', 'name' => 'Unit', 'searchable' => true, 'orderable' => true, 'exportable' => true],
-            ['data' => 'DESC03', 'name' => 'Kelompok', 'searchable' => true, 'orderable' => true, 'exportable' => true],
-            ['data' => 'BILLNM', 'name' => 'Nama Tagihan', 'searchable' => true, 'orderable' => true, 'exportable' => true],
-            ['data' => 'BILLAM', 'name' => 'Tagihan', 'searchable' => true, 'orderable' => true, 'columnType' => 'currency', 'className' => 'text-end', 'exportable' => true],
-            ['data' => 'BTA', 'name' => 'Tahun AKA', 'searchable' => true, 'orderable' => true, 'exportable' => true],
-            [
+            array_merge($base, ['data' => 'AA', 'name' => 'no', 'columnType' => 'row', 'exportable' => true]),
+            array_merge($base, ['data' => 'NOCUST', 'name' => 'NIS', 'searchable' => true, 'orderable' => true, 'exportable' => true]),
+            array_merge($base, ['data' => 'NUM2ND', 'name' => 'NO DAFT', 'searchable' => true, 'orderable' => true, 'exportable' => true]),
+            array_merge($base, ['data' => 'NOVA', 'name' => 'NO VA', 'exportable' => true]),
+            array_merge($base, ['data' => 'NMCUST', 'name' => 'NAMA', 'searchable' => true, 'orderable' => true, 'exportable' => true]),
+            array_merge($base, ['data' => 'CODE02', 'name' => 'Unit', 'searchable' => true, 'orderable' => true, 'exportable' => true]),
+            array_merge($base, ['data' => 'DESC03', 'name' => 'Kelompok', 'searchable' => true, 'orderable' => true, 'exportable' => true]),
+            array_merge($base, ['data' => 'BILLNM', 'name' => 'Nama Tagihan', 'searchable' => true, 'orderable' => true, 'exportable' => true]),
+            array_merge($base, ['data' => 'BILLAM', 'name' => 'Tagihan', 'searchable' => true, 'orderable' => true, 'columnType' => 'currency', 'className' => 'text-end', 'exportable' => true]),
+            array_merge($base, ['data' => 'BTA', 'name' => 'Tahun AKA', 'searchable' => true, 'orderable' => true, 'exportable' => true]),
+            array_merge($base, [
                 'data' => 'FUrutan',
                 'name' => 'Urutan',
                 'searchable' => true,
                 'orderable' => true,
                 'exportable' => true,
-                'duplicate' => false,
-            ],
-            [
+            ]),
+            array_merge($base, [
                 'data' => 'naik',
                 'name' => 'Naik',
                 'orderable' => false,
@@ -89,9 +90,8 @@ class DataTagihanController extends Controller
                 'buttonLink' => '#modal-delete',
                 'buttonIcon' => 'ri-arrow-up-line me-2',
                 'exportable' => false,
-                'duplicate' => false,
-            ],
-            [
+            ]),
+            array_merge($base, [
                 'data' => 'turun',
                 'name' => 'Turun',
                 'orderable' => false,
@@ -104,12 +104,11 @@ class DataTagihanController extends Controller
                 'buttonLink' => '#modal-delete',
                 'buttonIcon' => 'ri-arrow-down-line me-2',
                 'exportable' => false,
-                'duplicate' => false,
-            ],
+            ]),
         ];
 
         if (DbSchema::scctcustHasNoWa()) {
-            $columns[] = [
+            $columns[] = array_merge($base, [
                 'data' => 'kirim_wa',
                 'name' => 'Kirim WA',
                 'orderable' => false,
@@ -121,11 +120,10 @@ class DataTagihanController extends Controller
                 'buttonClass' => 'btn btn-sm btn-success btn-kirim-wa',
                 'buttonIcon' => 'ri-whatsapp-line me-2',
                 'exportable' => false,
-                'duplicate' => false,
-            ];
+            ]);
         }
 
-        $columns[] = [
+        $columns[] = array_merge($base, [
             'data' => 'delete',
             'name' => '',
             'orderable' => false,
@@ -138,8 +136,7 @@ class DataTagihanController extends Controller
             'buttonLink' => '#modal-delete',
             'buttonIcon' => 'ri-delete-bin-line me-2',
             'exportable' => false,
-            'duplicate' => false,
-        ];
+        ]);
 
         return $columns;
     }
